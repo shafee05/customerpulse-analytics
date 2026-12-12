@@ -1,0 +1,47 @@
+# CustomerPulse Analytics
+
+**Which customers drive revenue, who is drifting away, and what should the business do next?**
+
+An end-to-end data analytics and data science project by **Mohammad Shafee**, built in public over seven days. It takes raw e-commerce transactions and turns them into checked KPIs, customer segments, a churn-risk model and a dashboard a business team can act on.
+
+## Business questions
+
+1. How is revenue trending, and how much of it comes from repeat customers?
+2. Which products and countries drive sales, and where do returns hurt most?
+3. How well do new customers retain month over month (cohort retention)?
+4. Which customer segments matter most (RFM + clustering), and who is at risk of churning?
+5. What is a defensible baseline forecast for next-period revenue?
+
+## KPIs (defined before analysis, not after)
+
+- **Revenue**: sum of quantity x unit price for completed, non-cancelled lines.
+- **Repeat customer rate**: customers with 2+ orders / all identified customers.
+- **Average order value**: revenue / distinct invoices.
+- **Return rate**: cancelled/returned lines / all lines.
+- **Cohort retention**: share of a first-purchase cohort still buying in each later month.
+- **RFM segments**: recency, frequency and monetary quintiles per customer.
+
+## Data
+
+Primary dataset: **UCI Online Retail II**, real transactions from a UK-based online retailer (2009-2011). The pipeline also ships with a small, clearly labelled sample file with the same schema, so the project runs end to end without any download, and accepts the full dataset unchanged when it is present.
+
+No results are claimed in this README until they have been produced by a real run and verified. Findings, charts and model scores are added day by day as they are computed.
+
+## Build plan (7 days)
+
+- [x] Day 1: project framing, KPI definitions, roadmap (this README)
+- [ ] Day 2: data loading and cleaning pipeline, data dictionary, tests
+- [ ] Day 3: SQL business-question set with verified answers
+- [ ] Day 4: exploratory analysis, cohort retention and RFM charts
+- [ ] Day 5: customer segmentation and churn-risk model with honest evaluation
+- [ ] Day 6: interactive dashboard and revenue forecast baseline
+- [ ] Day 7: findings, recommendations, licence, final verification
+
+## Stack
+
+Python, pandas, SQL (DuckDB), scikit-learn, Streamlit, pytest.
+
+## Author
+
+Mohammad Shafee — Gen AI Engineer and Data Scientist, Hyderabad, India.
+GitHub: [@shafee05](https://github.com/shafee05)
