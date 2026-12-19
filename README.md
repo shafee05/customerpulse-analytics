@@ -30,12 +30,33 @@ No results are claimed in this README until they have been produced by a real ru
 ## Build plan (7 days)
 
 - [x] Day 1: project framing, KPI definitions, roadmap (this README)
-- [ ] Day 2: data loading and cleaning pipeline, data dictionary, tests
+- [x] Day 2: data loading and cleaning pipeline, data dictionary, tests
 - [ ] Day 3: SQL business-question set with verified answers
 - [ ] Day 4: exploratory analysis, cohort retention and RFM charts
 - [ ] Day 5: customer segmentation and churn-risk model with honest evaluation
 - [ ] Day 6: interactive dashboard and revenue forecast baseline
 - [ ] Day 7: findings, recommendations, licence, final verification
+
+## Running the pipeline (Day 2)
+
+```bash
+pip install -r requirements.txt
+python -m customerpulse            # synthetic sample fallback
+python -m customerpulse data/online_retail_II.csv --out data/cleaned.csv
+python -m pytest                   # or: python -m unittest discover -s tests
+```
+
+The loader accepts the UCI Online Retail II schema (and the older
+Online Retail spellings), normalises headers, trims strings, parses
+dates/numbers, drops and counts exact duplicates and uninterpretable
+rows, and keeps cancellations and customer-less lines flagged rather
+than deleting them silently. Every run prints a cleaning report so
+data loss is visible. Column definitions and cleaning rules:
+[docs/data_dictionary.md](docs/data_dictionary.md).
+
+Verified sample run (synthetic sample only, not a business result):
+20 rows in, 17 out, 1 duplicate dropped, 2 invalid rows dropped,
+2 cancelled lines kept, 1 line missing a customer. All 6 tests pass.
 
 ## Stack
 

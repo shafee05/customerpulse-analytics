@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# Real dataset is downloaded locally, never committed.
+data/online_retail_II.csv
+data/online_retail_II.xlsx
+data/cleaned*.csv
