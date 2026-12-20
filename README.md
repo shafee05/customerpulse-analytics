@@ -31,7 +31,7 @@ No results are claimed in this README until they have been produced by a real ru
 
 - [x] Day 1: project framing, KPI definitions, roadmap (this README)
 - [x] Day 2: data loading and cleaning pipeline, data dictionary, tests
-- [ ] Day 3: SQL business-question set with verified answers
+- [x] Day 3: SQL business-question set with verified answers
 - [ ] Day 4: exploratory analysis, cohort retention and RFM charts
 - [ ] Day 5: customer segmentation and churn-risk model with honest evaluation
 - [ ] Day 6: interactive dashboard and revenue forecast baseline
@@ -57,6 +57,34 @@ data loss is visible. Column definitions and cleaning rules:
 Verified sample run (synthetic sample only, not a business result):
 20 rows in, 17 out, 1 duplicate dropped, 2 invalid rows dropped,
 2 cancelled lines kept, 1 line missing a customer. All 6 tests pass.
+
+## SQL business questions (Day 3)
+
+Eight DuckDB queries in [sql/business_questions.sql](sql/business_questions.sql),
+run against the cleaned table by `customerpulse/sql_analysis.py` — the SQL
+file is the source of truth, the Python only registers the table and prints
+each named result:
+
+```bash
+python -m customerpulse.sql_analysis            # synthetic sample
+python -m customerpulse.sql_analysis data/online_retail_II.csv
+python -m customerpulse.sql_analysis --json     # machine-readable
+```
+
+Questions covered: monthly revenue/AOV trend, top products and revenue
+concentration, revenue by country, cancellation cost and return rate,
+repeat vs one-time customers, top customers with cumulative revenue share,
+new vs returning revenue by month, and basket profile. Revenue always
+excludes cancelled lines; customer-level queries use identified customers
+only and say so.
+
+Verified sample run (synthetic sample only, not a business result):
+13 orders, total revenue 324.24 across 2010-12 to 2011-03, top product
+85123A at 122.40 (37.75%), top country United Kingdom at 138.18 (42.62%),
+2 cancelled lines worth 28.05, all 5 identified customers repeat buyers
+(310.68; the remaining 13.56 has no customer id), average order value
+24.94, median 22.00. Product, country and monthly totals reconcile to the
+same 324.24. All 14 tests pass (6 pipeline + 8 SQL).
 
 ## Stack
 
