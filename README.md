@@ -32,7 +32,7 @@ No results are claimed in this README until they have been produced by a real ru
 - [x] Day 1: project framing, KPI definitions, roadmap (this README)
 - [x] Day 2: data loading and cleaning pipeline, data dictionary, tests
 - [x] Day 3: SQL business-question set with verified answers
-- [ ] Day 4: exploratory analysis, cohort retention and RFM charts
+- [x] Day 4: exploratory analysis, cohort retention and RFM charts
 - [ ] Day 5: customer segmentation and churn-risk model with honest evaluation
 - [ ] Day 6: interactive dashboard and revenue forecast baseline
 - [ ] Day 7: findings, recommendations, licence, final verification
@@ -86,9 +86,47 @@ Verified sample run (synthetic sample only, not a business result):
 24.94, median 22.00. Product, country and monthly totals reconcile to the
 same 324.24. All 14 tests pass (6 pipeline + 8 SQL).
 
+## EDA, cohort retention and RFM (Day 4)
+
+`customerpulse/eda.py` computes three views from the cleaned table and
+writes them as charts to `reports/eda/`:
+
+```bash
+python -m customerpulse.eda            # synthetic sample
+python -m customerpulse.eda data/online_retail_II.csv
+python -m customerpulse.eda --json     # machine-readable tables
+```
+
+- **Monthly revenue trend** — revenue, orders, identified customers and
+  average order value per month, cancellations excluded.
+- **Cohort retention** — customers grouped by first-purchase month; each
+  cell is the share of that cohort buying again that many months later.
+- **RFM segments** — recency (days since last purchase, measured against
+  the day after the last transaction in the data, never "today"),
+  frequency (distinct orders) and monetary value per identified
+  customer, scored 1-5 by percentile rank (ties share a score, so small
+  samples do not collapse) and mapped to rule-based segments:
+  Champions, Loyal, New / Promising, Regular, At Risk, Hibernating.
+
+![Monthly revenue, synthetic sample](reports/eda/revenue_trend.png)
+
+![Cohort retention, synthetic sample](reports/eda/cohort_retention.png)
+
+![RFM segment revenue, synthetic sample](reports/eda/rfm_segments.png)
+
+Verified sample run (synthetic sample only, not a business result):
+monthly revenue 167.98 / 33.92 / 15.30 / 107.04 for 2010-12 to 2011-03,
+reconciling to the same 324.24 total as the Day 3 SQL run. The 2010-12
+cohort (3 customers) shows 33% retention at +1, +2 and +3 months. RFM
+covers the 5 identified customers (310.68 identified revenue): 1 Champion
+at 117.30 (37.76%), 2 Hibernating at 74.60 (24.01%), 1 At Risk at 72.94
+(23.48%) and 1 Regular at 45.84 (14.75%). All 21 tests pass
+(6 pipeline + 8 SQL + 7 EDA). These numbers only prove the method runs;
+real findings wait for the full UCI dataset.
+
 ## Stack
 
-Python, pandas, SQL (DuckDB), scikit-learn, Streamlit, pytest.
+Python, pandas, SQL (DuckDB), matplotlib, scikit-learn, Streamlit, pytest.
 
 ## Author
 
