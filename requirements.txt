@@ -3,3 +3,4 @@ openpyxl>=3.1
 duckdb>=1.0
 matplotlib>=3.8
 pytest>=8.0
+scikit-learn>=1.4

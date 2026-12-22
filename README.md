@@ -33,7 +33,7 @@ No results are claimed in this README until they have been produced by a real ru
 - [x] Day 2: data loading and cleaning pipeline, data dictionary, tests
 - [x] Day 3: SQL business-question set with verified answers
 - [x] Day 4: exploratory analysis, cohort retention and RFM charts
-- [ ] Day 5: customer segmentation and churn-risk model with honest evaluation
+- [x] Day 5: customer segmentation and churn-risk model with honest evaluation
 - [ ] Day 6: interactive dashboard and revenue forecast baseline
 - [ ] Day 7: findings, recommendations, licence, final verification
 
@@ -123,6 +123,58 @@ at 117.30 (37.76%), 2 Hibernating at 74.60 (24.01%), 1 At Risk at 72.94
 (23.48%) and 1 Regular at 45.84 (14.75%). All 21 tests pass
 (6 pipeline + 8 SQL + 7 EDA). These numbers only prove the method runs;
 real findings wait for the full UCI dataset.
+
+## Segmentation and churn risk (Day 5)
+
+`customerpulse/models.py` builds one feature row per identified
+customer (recency, frequency, monetary value, average order value,
+tenure, distinct products, cancelled lines) and answers two different
+questions with two different tools:
+
+```bash
+python -m customerpulse.models            # synthetic sample
+python -m customerpulse.models data/online_retail_II.csv
+python -m customerpulse.models --clusters 5 --horizon-days 90 --json
+```
+
+- **Segmentation** — K-Means over log-scaled, standardised features.
+  Clusters are descriptive, not predictive. Segments are numbered by
+  average monetary value (Segment 1 = highest) and reported with a
+  profile (customers, average recency/frequency/monetary, revenue
+  share) plus a silhouette score, so segments are named from evidence
+  rather than given flattering invented names.
+- **Churn risk** — logistic regression trained without leakage:
+  features use only transactions up to a cutoff, the label is whether
+  the customer bought again in the following horizon (default 60
+  days), and customers who first appear after the cutoff are
+  excluded. Evaluation is a stratified hold-out reporting ROC-AUC,
+  PR-AUC, precision/recall/F1 at 0.5, the confusion matrix and a
+  majority-class baseline, with feature coefficients for direction.
+
+![K-Means segments, synthetic sample](reports/models/segments.png)
+
+Verified sample run (synthetic sample only, not a business result):
+5 identified customers form 4 clusters with silhouette 0.0182 — near
+zero, i.e. no real cluster structure, which is exactly what five
+people should produce. Segment profiles still reconcile to the
+310.68 identified revenue from Days 3-4 (Segment 1: 1 customer,
+117.30, 37.76%; Segment 4: 1 customer, 22.92, 7.38%). The churn model
+**refuses to report scores** on the sample: at the 2011-01-14 cutoff
+only 4 customers are eligible (2 churned, 2 returned), below the
+minimum of 30 customers and 5 per class required to train and
+evaluate honestly. The training/evaluation path is verified instead
+on a deterministic 60-customer synthetic fixture in the tests, where
+it must clear ROC-AUC and PR-AUC above 0.9 and learn that higher
+recency raises churn risk. All 27 tests pass (6 pipeline + 8 SQL +
+7 EDA + 6 models). Real segment and churn numbers wait for the full
+UCI dataset; nothing here is a business finding.
+
+Known limits: K-Means assumes roughly spherical clusters and the
+choice of k is a judgement call (try `--clusters` and compare
+silhouette); churn here means "no purchase in the horizon", which
+suits repeat-purchase retail but is not a subscription cancellation;
+logistic regression is a transparent baseline, not the last word.
+
 
 ## Stack
 
