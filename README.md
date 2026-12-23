@@ -34,7 +34,7 @@ No results are claimed in this README until they have been produced by a real ru
 - [x] Day 3: SQL business-question set with verified answers
 - [x] Day 4: exploratory analysis, cohort retention and RFM charts
 - [x] Day 5: customer segmentation and churn-risk model with honest evaluation
-- [ ] Day 6: interactive dashboard and revenue forecast baseline
+- [x] Day 6: interactive dashboard and revenue forecast baseline
 - [ ] Day 7: findings, recommendations, licence, final verification
 
 ## Running the pipeline (Day 2)
@@ -174,6 +174,59 @@ choice of k is a judgement call (try `--clusters` and compare
 silhouette); churn here means "no purchase in the horizon", which
 suits repeat-purchase retail but is not a subscription cancellation;
 logistic regression is a transparent baseline, not the last word.
+
+
+## Dashboard and forecast baseline (Day 6)
+
+```bash
+streamlit run app.py                    # dashboard (sample or real data)
+python -m customerpulse.forecast        # forecast baseline, synthetic sample
+python -m customerpulse.forecast data/online_retail_II.csv --horizon 6 --json
+```
+
+The Streamlit dashboard (`app.py`) is a thin view over tested code:
+country/date filters and a forecast-horizon slider drive KPI cards
+(revenue, orders, customers, average order value, repeat rate) and
+four tabs — Overview (monthly revenue, top products, revenue by
+country), Customers (RFM segments, cohort retention), Forecast
+(backtest scores and next months by method) and Data quality (the
+cleaning report). A banner always states whether the synthetic
+sample or the real file is on screen, and every filter recomputes
+from the same `customerpulse` functions the tests cover
+(`customerpulse/dashboard.py` holds the KPI/filter logic with no
+Streamlit imports, so it is unit-tested without a browser).
+
+`customerpulse/forecast.py` sets the bar any fancier model must
+beat: naive (last month), trailing 3-month mean, linear trend
+(floored at zero) and seasonal naive (same month last year, only
+with 12+ months of history). Methods are scored first on a
+time-based holdout — train strictly before test, never shuffled —
+and only then forecast the next months. Gap months are real zeros,
+not dropped rows, and no winner is crowned on fewer than 3 holdout
+months.
+
+![Revenue forecast baseline, synthetic sample](reports/forecast/forecast.png)
+
+Verified sample run (synthetic sample only, not a business result):
+the 4-month series reconciles to the Day 3 total of 324.24. Holding
+out 2011-03 (actual 107.04), the trailing 3-month mean predicts
+72.40 (MAE 34.64), naive predicts 15.30 (MAE 91.74) and the linear
+trend floors at 0.00 (MAE 107.04) — with one held-out month that
+ranking is reported but no winner is claimed. Next 3 months by
+method: naive 107.04 flat, 3-month mean 52.09 flat, trend
+30.70 / 10.56 / 0.00. That disagreement is the honest headline:
+four volatile months cannot pin down a forecast, which is exactly
+why the baselines and the holdout exist before any real model.
+Dashboard verified headless with Streamlit's AppTest (no
+exceptions; KPI cards 324.24 revenue, 13 orders, 5 customers,
+24.94 AOV, 100.0% repeat rate). All 40 tests pass (6 pipeline +
+8 SQL + 7 EDA + 6 models + 9 forecast + 4 dashboard).
+
+Known limits: baselines see no promotions, price, stock or
+seasonality beyond the seasonal-naive lag; first/last months in a
+source file may be partial and are flagged, not silently dropped;
+on the full UCI dataset (25 months) the holdout becomes 3 months
+and seasonal naive joins the comparison.
 
 
 ## Stack
