@@ -35,7 +35,7 @@ No results are claimed in this README until they have been produced by a real ru
 - [x] Day 4: exploratory analysis, cohort retention and RFM charts
 - [x] Day 5: customer segmentation and churn-risk model with honest evaluation
 - [x] Day 6: interactive dashboard and revenue forecast baseline
-- [ ] Day 7: findings, recommendations, licence, final verification
+- [x] Day 7: findings, recommendations, licence, final verification
 
 ## Running the pipeline (Day 2)
 
@@ -227,6 +227,102 @@ seasonality beyond the seasonal-naive lag; first/last months in a
 source file may be partial and are flagged, not silently dropped;
 on the full UCI dataset (25 months) the holdout becomes 3 months
 and seasonal naive joins the comparison.
+
+
+## Findings and recommendations (Day 7)
+
+An honest scope note first: every number in this repository so far
+comes from the small **synthetic sample** (20 rows in, 17 after
+cleaning), because the full UCI Online Retail II file is downloaded
+locally and never committed. So the findings below are of two kinds,
+kept separate on purpose: what the verified sample run proves about
+the *method*, and what a business should do once the same pipeline is
+pointed at the real file. No sample number is presented as a
+business result.
+
+### What the verified run proves
+
+- **The numbers reconcile across every layer.** Total revenue
+  324.24 is identical in the Day 3 SQL queries (monthly, product and
+  country views), the Day 4 EDA tables, the Day 5 segment profiles
+  (310.68 identified + 13.56 without a customer id) and the Day 6
+  dashboard KPI cards and forecast series. One definition of
+  revenue, applied everywhere, no silent drift between tools.
+- **Data loss is visible, not hidden.** The cleaning report counts
+  exactly what was dropped and why (1 duplicate, 2 invalid rows)
+  and keeps cancellations (2 lines, 28.05) and the 1 customer-less
+  line flagged instead of deleting them, so return rate and
+  unidentified revenue stay measurable.
+- **The models refuse to overclaim.** K-Means on 5 customers
+  reports silhouette 0.0182 — no real cluster structure — instead
+  of dressing up noise as segments. The churn model declines to
+  report scores at all below 30 customers / 5 per class (the sample
+  has 4 eligible customers, split 2/2). The forecast backtest ranks
+  methods on a time-based holdout but crowns no winner on a single
+  held-out month. A pipeline that says "not enough data" is the
+  feature, not a gap.
+- **Concentration is measurable from day one.** Even on the sample,
+  the top customer is 37.76% of identified revenue and the top two
+  are 61.23% — the cumulative-share query exists precisely so this
+  risk is a number, not a feeling, on real data.
+
+### Recommendations for the real dataset
+
+1. **Run the pipeline unchanged on the full UCI file first**
+   (`python -m customerpulse data/online_retail_II.csv`), then read
+   the cleaning report before any chart: duplicates, invalid rows,
+   cancellations and missing customer ids at real scale decide how
+   much of the revenue customer-level analysis can even see.
+2. **Watch concentration before growth.** If the top-customer
+   cumulative share on real data looks anything like the sample's
+   shape, retention of the top decile matters more than acquisition;
+   the RFM At Risk segment is the first call list.
+3. **Treat cohort retention as the health metric.** Month-over-month
+   retention by first-purchase cohort separates "revenue grew
+   because new customers arrived" from "customers stayed" — the
+   new-vs-returning SQL query makes the same split in revenue terms.
+4. **Only then trust the models.** With thousands of customers the
+   churn model clears its own minimums and reports ROC-AUC/PR-AUC
+   against a majority baseline; act on high-risk, high-value
+   customers first, and re-check precision before any campaign —
+   a model score is a prioritisation aid, not proof someone will
+   leave.
+5. **Beat the baseline before believing a forecast.** On 25 months
+   of real data the holdout becomes 3 months and seasonal naive
+   joins the comparison; any fancier model must beat naive/mean/
+   seasonal-naive on that holdout before its numbers go into a plan.
+
+### Known limits
+
+- Sample results prove the method only; real findings require the
+  full dataset, which is not redistributed here.
+- Churn means "no purchase within the horizon" (default 60 days),
+  suitable for repeat-purchase retail, not a subscription cancel.
+- K-Means assumes roughly spherical clusters; k is a judgement call
+  checked against silhouette, not a discovered truth.
+- Forecast baselines see no promotions, price, stock or marketing;
+  first/last months of a source file may be partial.
+- Revenue excludes cancellations throughout; margin/profit is out
+  of scope because the source has no cost data.
+
+## Final verification (Day 7)
+
+Re-run end to end on the synthetic sample before this section was
+written: all **40 tests pass** (6 pipeline + 8 SQL + 7 EDA +
+6 models + 9 forecast + 4 dashboard), and every module
+(`customerpulse`, `.sql_analysis`, `.eda`, `.models`, `.forecast`)
+runs clean and reproduces the numbers quoted above — revenue
+324.24 reconciling across SQL, EDA, segments, dashboard and
+forecast, silhouette 0.0182, churn model correctly refusing scores,
+forecast holdout MAE 34.64 (3-month mean) / 91.74 (naive) / 107.04
+(trend). No secrets or API keys are committed; the real dataset is
+git-ignored and downloaded locally only.
+
+## Licence
+
+Copyright (c) 2026 Mohammad Shafee, all rights reserved. Personal
+use permitted; no redistribution or commercial use without written
+permission. See [LICENSE](LICENSE).
 
 
 ## Stack
