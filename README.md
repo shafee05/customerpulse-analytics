@@ -36,6 +36,7 @@ No results are claimed in this README until they have been produced by a real ru
 - [x] Day 5: customer segmentation and churn-risk model with honest evaluation
 - [x] Day 6: interactive dashboard and revenue forecast baseline
 - [x] Day 7: findings, recommendations, licence, final verification
+- [x] Bonus: one-command end-to-end demo with cross-layer reconciliation
 
 ## Running the pipeline (Day 2)
 
@@ -317,6 +318,36 @@ forecast, silhouette 0.0182, churn model correctly refusing scores,
 forecast holdout MAE 34.64 (3-month mean) / 91.74 (naive) / 107.04
 (trend). No secrets or API keys are committed; the real dataset is
 git-ignored and downloaded locally only.
+
+## One-command demo (Bonus)
+
+```bash
+python -m customerpulse.demo            # synthetic sample
+python -m customerpulse.demo data/online_retail_II.csv
+python -m customerpulse.demo --json     # machine-readable
+```
+
+`customerpulse/demo.py` runs the whole stack in one pass — cleaning,
+dashboard KPIs, all 8 SQL business questions, EDA/RFM, K-Means
+segmentation, the churn model and the forecast baseline — then
+checks that the layers agree with each other instead of trusting any
+single one. Total revenue must be identical in the dashboard KPIs,
+the SQL monthly trend, the EDA monthly table and the forecast
+series; identified-customer revenue must match across RFM and the
+segment profiles; identified + unidentified must equal the total.
+Any drift prints `NOT RECONCILED` and exits non-zero. It writes no
+charts and downloads nothing, so it doubles as a smoke test on a
+fresh clone or on the real dataset before believing any number.
+
+Verified sample run (synthetic sample only, not a business result):
+all 7 reconciliation checks pass — revenue 324.24 in the dashboard,
+SQL, EDA and forecast layers, 310.68 identified + 13.56
+unidentified, silhouette 0.0182, churn still honestly refusing
+scores (`insufficient_data`, cutoff 2011-01-14), forecast backtest
+scored with no winner crowned on one holdout month. A test that
+inflates the dashboard revenue by 100 proves the demo catches a
+drifting layer instead of smoothing it over. All **46 tests pass**
+(40 from Days 2-6 + 6 demo).
 
 ## Licence
 
